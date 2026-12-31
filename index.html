@@ -197,7 +197,7 @@ main#main{padding-top:15px}.hero{margin-bottom:13px}#pageTitle{font-size:clamp(2
 <p>Auto estimates your highest Slayer bracket from saved gear. Dragon weapons imply Horntail progression and level 151–160 tasks. Choose your actual task bracket to override the estimate. The selection also sets mob income.</p>
 <p>Each fresh hammered item adds two hammers at its equipment level. Each costs 7 coins through level 160, 13 through 210, 19 through 240 and 25 above 240. No Hammer and zero-slot items add no hammer cost.</p>
 <p>Each material costs its required quantity divided by expected drops per clear. Soul Cores include their own recipes. For direct drops we count one usable variant and sum repeated drop rolls. CWKPQ assumes a full clear. Leveling gear uses one unit as a placeholder.</p>
-<p>These are long-run estimates. Daily and weekly clears count equally. Scroll estimates use FULL Boss Calc Test (rows 4–5 and 11–21) and Boss Drop Table DEC26 UPDATE. Costs assume retries until success without losing progress. Clean rolls cost no scrolls. At 0★ and above, each active slot costs one success. Gear without hammers uses two fewer slots.</p>
+<p>These are long-run estimates. Daily and weekly clears count equally. Scroll estimates use FULL Boss Calc Test (rows 4–5 and 11–21) and Boss Drop Table DEC26 UPDATE. Costs assume retries until success without losing progress. The calculator rounds each star’s STAT and ATT gains down after applying the multiplier (1×, 1.25×, 1.5× or 1.75× by five-star bracket). Clean rolls cost no scrolls. At 0★ and above, each active slot costs one success. Gear without hammers uses two fewer slots.</p>
 <p>CS per attempt in regular scrolls · 1 / 10 / 50 / 100 with 100% / 80% / 70% / 60% success. EES per attempt in basic scrolls · 1 / 10 / 50 / 100 by five-star bracket.</p>
 <p>Slayer tasks for crafting and hammers also supply scrolls at the live kill count. Remaining scroll costs use the lowest estimated combination of tasks and unlocked boss clears. Grinding-only hours show full scroll demand before credits. Below level 101 there is no mob estimate. Papulatus is the early boss proxy. No credit for inventory or overlapping boss material runs. No time gates, drop buffs, market prices, mesos, stimulators or White Scrolls.</p>
 <div id="costLines"></div><details><summary>Crafting only · excludes hammers and scrolls</summary><p>Armor includes overalls, gloves and boots. Weapons exclude Kataras. Select any recipe for the sheet ingredients.</p><div id="allCraft"></div></details><small>ALL NEXUS Data · CRAFTING v.2 · Boss Drop Table DEC26 UPDATE · Coin amounts marked TBD</small></div></details><footer class="source"><span><strong>NEXUS</strong>   /   Gear Roll Calculator · v95</span><a href="https://docs.google.com/spreadsheets/d/1M8XiFNJQNK4u3qAFDW-TixyKviSXqUCkhIX_1daa5MU/edit" rel="noopener" target="_blank">Source: Nexus Gear Roll Guide · Leveling from ALL NEXUS Data</a></footer></main>
@@ -305,18 +305,18 @@ function postCS(gear,axis){
 }
 function enhanced(f,n,axis){
  for(let j=0;j<n;j++){
-  const g=new Map(),quarterUnits=4*multipliers[Math.floor(j/5)];
+  const g=new Map(),multiplier=multipliers[Math.floor(j/5)];
   for(const [x,w] of f)for(let r=1;r<=3;r++){
    // STAT and ATT each gain one extra point per completed 100 before the star multiplier.
-   const bonus=100*(r+Math.floor(x/100));
-   const y=x===0?0:x+Math.round(bonus*quarterUnits/400);
+   const bonus=r+Math.floor(x/100);
+   const y=x===0?0:x+Math.floor(bonus*multiplier);
    g.set(y,(g.get(y)||0)+w/3);
   }
   f=g;
  }
  return denseDistribution(f);
 }
-function getGearDist(gear,n,axis){if(!gear.slots)return gear.clean[axis];if((!gear.crafted||gear.kind==='Helmet')&&!gear.plain&&gear.tier&&n===gear.stars)return gear.full[axis];let key=[gear.id,gear.slots,n,axis].join(':');if(!gearCache.has(key)){if(gearCache.size>160)gearCache.clear();let f=postCS(gear,axis);gearCache.set(key,enhanced(f,n,axis))}return gearCache.get(key)}
+function getGearDist(gear,n,axis){if(!gear.slots)return gear.clean[axis];let key=[gear.id,gear.slots,n,axis].join(':');if(!gearCache.has(key)){if(gearCache.size>160)gearCache.clear();let f=postCS(gear,axis);gearCache.set(key,enhanced(f,n,axis))}return gearCache.get(key)}
 function renderBrackets(){
  $('starCount').textContent=mode==='clean'?'Clean':starCount+'★';
  $('starCount').style.color=starCount&&mode==='full'?starColors[Math.floor((starCount-1)/5)]:'var(--muted)';
